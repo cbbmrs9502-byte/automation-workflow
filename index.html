@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automation Workflow</title>
+<meta name="claude:search" content="An n8n-style live workflow map of an automated story-video channel. Click any box to see what that step does and the real code behind it, or take a guided tour of all fifteen steps. Dark dotted canvas with coloured nodes and flowing connections.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231b1e27%22/%3E%3Cpath%20d%3D%22M18%2022%20C32%2022%2032%2042%2046%2042%22%20fill%3D%22none%22%20stroke%3D%22%235c8dff%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M18%2022%20C32%2022%2032%2022%2046%2022%22%20fill%3D%22none%22%20stroke%3D%22%237c5cff%22%20stroke-width%3D%224%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2222%22%20r%3D%228%22%20fill%3D%22%237c5cff%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2222%22%20r%3D%227%22%20fill%3D%22%23ff6d5a%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2242%22%20r%3D%227%22%20fill%3D%22%232bb673%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{color-scheme:dark;--bg:#16181f;--card:#262a35;--line:#3a3f4d;--ink:#eef0f5;--dim:#9aa1b2;--ok:#2bb673;--bad:#ff5a5a;--hot:#ff6d5a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,section{padding:24px max(4vw,16px) 6px;max-width:1500px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 12px}
+.sub{margin:0;color:var(--dim)}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);margin-top:10px}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(43,182,115,.7);animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 9px rgba(43,182,115,0)}}
+.stats{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:14px}
+.stats div{font-size:14px;color:var(--dim)}.stats b{display:block;font-size:26px;color:var(--ink)}
+.canvas{margin:16px max(2vw,8px);border-radius:14px;border:1px solid var(--line);overflow-x:auto;background:#1b1e27 radial-gradient(#343948 1.2px,transparent 1.2px) 0 0/22px 22px}
+svg{display:block;width:100%;min-width:1000px;height:auto}
+.node rect.card{fill:var(--card);stroke:#3d4352;stroke-width:1.2}
+.node text.t{fill:var(--ink);font-size:15px;font-weight:600}
+.node text.s{fill:var(--dim);font-size:12.5px}
+.node text.m{fill:#fff;font-size:15px;font-weight:700}
+.base{fill:none;stroke:#4a5061;stroke-width:2.4}
+.flow{fill:none;stroke-width:2.4;stroke-dasharray:5 14;stroke-linecap:round;animation:f 1.1s linear infinite}
+.stop .flow{animation:none;opacity:.35}
+@keyframes f{to{stroke-dashoffset:-19}}
+@media(prefers-reduced-motion:reduce){.flow,.live i{animation:none}}
+.zone{fill:rgba(255,255,255,.025);stroke:#2f3440;stroke-dasharray:6 6}
+.zt{fill:#c9cedb;font-size:14px;font-weight:600}
+.lab{fill:var(--dim);font-size:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:600 16px Inter,sans-serif;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid #7c5cff;outline-offset:2px}
+button.go{background:var(--hot);border-color:var(--hot);color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+.note{color:var(--dim);font-size:14px;margin:10px 0 0}
+#out{margin-top:12px;background:#101218;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px/1.6 ui-monospace,Menlo,monospace;color:#c9cedb;white-space:pre-wrap;display:none}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #2c303b}
+th{color:var(--dim);font-weight:500;background:#1d2029}
+td.y{color:var(--ok)}td.n{color:#5d6475}
+tr.next td{background:rgba(255,109,90,.08)}
+a{color:#8fb0ff}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:440px;padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 8px;font-size:20px}dialog p{color:var(--dim);margin:0 0 18px}
+.row{display:flex;gap:10px;justify-content:flex-end}
+.node{cursor:pointer}.node rect.card{transition:stroke .2s}
+.node:hover rect.card{stroke:#8b93a7;stroke-width:1.8}
+svg.dim .node{opacity:.35}svg.dim .node.on{opacity:1}svg.dim .node.on rect.card{stroke:var(--hot);stroke-width:2.4}
+svg.dim g.e{opacity:.15}svg.dim g.e.on{opacity:1}svg.dim g.e.on .flow{stroke-width:3.4}
+.hint{color:var(--dim);font-size:14px;margin:0 max(2vw,8px)}
+aside{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:#1d2029;border-left:1px solid var(--line);
+ transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:5;display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.4)}
+aside.open{transform:none}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+.dh{display:flex;gap:14px;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
+.dh .ic{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
+.dh h3{margin:0;font-size:22px;line-height:1.15}.dh small{color:var(--dim);font-size:14px}
+.dh button{margin-left:auto;min-height:44px;padding:0 14px}
+.db{overflow-y:auto;padding:18px 22px 30px}
+.db h4{margin:18px 0 6px;font-size:13px;color:var(--dim);font-weight:500}
+.db p{margin:0;font-size:16px}
+.pill{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:99px;background:#262a35;font-size:14px}
+.code{margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.code .fn{padding:8px 12px;font:12.5px ui-monospace,Menlo,monospace;color:var(--dim);background:#15171d;border-bottom:1px solid var(--line)}
+.code pre{margin:0;max-height:52vh;overflow:auto;background:#282c34}
+.code code{font:12.5px/1.6 ui-monospace,Menlo,monospace;display:block;padding:12px 14px;white-space:pre;counter-reset:l}
+.steps2{margin:6px 0 0;padding-left:20px}.steps2 li{margin:4px 0}
+#tourBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#262a35;border:1px solid var(--line);border-radius:99px;padding:6px 8px 6px 18px;display:none;gap:10px;align-items:center;z-index:6;font-size:14px}
+#tourBar button{min-height:38px;padding:0 14px;font-size:14px}
+body.locked table a{pointer-events:none;color:var(--ok);text-decoration:none;cursor:default}
+footer{padding:10px max(4vw,16px) 40px;color:#6b7285;font-size:13px;max-width:1500px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+ <h1>Once Upon a Minute: the automation</h1>
+ <p class="sub">How one story becomes an animated Short that posts itself to four platforms every day. Click any box to see how it works and the real code behind it.</p>
+ <div class="live"><i id="dot"></i><span id="sync">Connecting…</span></div>
+ <div class="stats" id="stats"></div>
+ <button id="bTour2" hidden style="margin-top:16px">Take the tour</button>
+</header>
+<p class="hint">Click any box to see what it does and the real code behind it.</p>
+<div class="canvas" id="cv"><svg id="map" viewBox="0 0 1480 590" role="img" aria-label="Live workflow of the story channel: making videos, the queue, and daily posting to YouTube, Facebook, Instagram and TikTok"></svg></div>
+<section>
+ <h2>Controls</h2>
+ <div class="ctl" id="locked"><button id="bUnlock">Unlock controls</button><span class="note" style="margin:0">Locked: visitors can look around but can't run anything.</span></div>
+ <div class="ctl" id="ctl" hidden>
+  <button id="bLock">Lock</button>
+  <button id="bPause">Pause daily upload</button>
+  <button id="bRef">Refresh</button>
+  <button id="bTour">Take the tour</button>
+ </div>
+ <p class="note">Pausing stops the daily YouTube upload only; posts already scheduled on Facebook, Instagram and TikTok still go out.</p>
+ <div id="out"></div>
+</section>
+<section>
+ <h2>Video queue</h2>
+ <div class="wrap"><table><thead><tr><th>#</th><th>Story</th><th>YouTube</th><th>Instagram</th><th>Facebook</th><th>TikTok</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<footer>Read-only snapshot. The live version with controls runs on the owner's Mac.</footer>
+<aside id="drw" aria-hidden="true"><div class="dh"><div class="ic" id="dIc"></div><div><h3 id="dTi"></h3><small id="dSu"></small></div><button id="dX">Close</button></div><div class="db" id="dBody"></div></aside>
+<div id="tourBar"><span id="tourTxt"></span><button id="tPrev">Back</button><button id="tNext" class="go">Next</button><button id="tEnd">End</button></div>
+<dialog id="pinD"><h3>Enter your PIN</h3><p>Only the owner can run the controls.</p><form id="pinF"><input id="pinI" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" style="font:16px Inter;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#16181f;color:var(--ink);margin-bottom:8px"><p id="pinE" style="color:var(--bad);min-height:1.4em;margin:0 0 10px"></p><div class="row"><button type="button" id="pinNo">Cancel</button><button class="go">Unlock</button></div></form></dialog>
+<dialog id="dlg"><h3 id="dT"></h3><p id="dP"></p><input id="dPin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="Enter your PIN to confirm" style="font:16px Inter;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#16181f;color:var(--ink);margin-bottom:14px"><div class="row"><button id="dNo">Cancel</button><button class="go" id="dYes">Yes, do it</button></div></dialog>
+<script>window.SNAP={"status": {"items": [{"n": 1, "title": "The Empty Pot", "posted": {"youtube": {"id": "ofjKhu1vxho", "privacy": "public"}, "instagram": {"id": "manual-business-suite", "date": "2026-12-17"}, "facebook": {"id": "manual-business-suite", "date": "2026-12-17"}, "tiktok": {"id": "manual-tiktok-studio", "date": "2026-12-17"}}}, {"n": 2, "title": "The Cobra Effect", "posted": {"youtube": {"id": "fN2TzqNy2Ww", "privacy": "private"}, "instagram": {"id": "manual-business-suite", "date": "2026-12-17"}, "facebook": {"id": "manual-business-suite", "date": "2026-12-17"}, "tiktok": {"id": "manual-tiktok-studio", "date": "2026-12-17"}}}, {"n": 3, "title": "The Potato Trick", "posted": {"youtube": {"id": "wOxxoS2mmeA", "privacy": "private", "date": "2026-12-18"}, "instagram": {"id": "business-suite-posted", "date": "2026-12-18"}, "facebook": {"id": "business-suite-posted", "date": "2026-12-18"}, "tiktok": {"id": "tiktok-studio-posted", "date": "2026-12-18"}}}, {"n": 4, "title": "Move, You're Blocking My Sun", "posted": {"youtube": {"id": "C05hN_z-158", "privacy": "private", "date": "2026-12-18"}, "instagram": {"id": "business-suite-posted", "date": "2026-12-18"}, "facebook": {"id": "business-suite-posted", "date": "2026-12-18"}, "tiktok": {"id": "tiktok-studio-posted", "date": "2026-12-18"}}}, {"n": 5, "title": "The Starfish", "posted": {"instagram": {"id": "business-suite-scheduled", "date": "2026-12-19"}, "facebook": {"id": "business-suite-scheduled", "date": "2026-12-19"}, "tiktok": {"id": "tiktok-studio-scheduled", "date": "2026-12-19"}, "youtube": {"id": "mJCF0_J0Z1g", "privacy": "private", "date": "2026-12-19"}}}, {"n": 6, "title": "The Man Who Invented Lunch", "posted": {"instagram": {"id": "business-suite-scheduled", "date": "2026-12-19"}, "facebook": {"id": "business-suite-scheduled", "date": "2026-12-19"}, "tiktok": {"id": "tiktok-studio-scheduled", "date": "2026-12-19"}, "youtube": {"id": "fws4dW9Ta30", "privacy": "private", "date": "2026-12-19"}}}, {"n": 7, "title": "The Stonecutter", "posted": {"instagram": {"id": "business-suite-scheduled", "date": "2026-12-20"}, "facebook": {"id": "business-suite-scheduled", "date": "2026-12-20"}, "tiktok": {"id": "tiktok-studio-scheduled", "date": "2026-12-20"}}}, {"n": 8, "title": "The Fake Captain (True Story)", "posted": {"instagram": {"id": "instagram-scheduled", "date": "2026-12-20"}, "facebook": {"id": "facebook-scheduled", "date": "2026-12-20"}, "tiktok": {"id": "tiktok-scheduled", "date": "2026-12-20"}}}, {"n": 9, "title": "The Man Who Sold Silence", "posted": {"instagram": {"id": "instagram-scheduled", "date": "2026-12-21"}, "facebook": {"id": "facebook-scheduled", "date": "2026-12-21"}, "tiktok": {"id": "tiktok-scheduled", "date": "2026-12-21"}}}, {"n": 10, "title": "The Town That Didn't Exist (True Story)", "posted": {"instagram": {"id": "instagram-scheduled", "date": "2026-12-21"}, "facebook": {"id": "facebook-scheduled", "date": "2026-12-21"}, "tiktok": {"id": "tiktok-scheduled", "date": "2026-12-21"}}}, {"n": 11, "title": "The Clockmaker's Secret", "posted": {"instagram": {"id": "instagram-scheduled", "date": "2026-12-22"}, "facebook": {"id": "facebook-scheduled", "date": "2026-12-22"}, "tiktok": {"id": "tiktok-scheduled", "date": "2026-12-22"}}}, {"n": 12, "title": "The War That Never Ended (True Story)", "posted": {"instagram": {"id": "instagram-scheduled", "date": "2026-12-22"}, "facebook": {"id": "facebook-scheduled", "date": "2026-12-22"}, "tiktok": {"id": "tiktok-scheduled", "date": "2026-12-22"}}}, {"n": 13, "title": "The Fastest Boy Who Never Raced", "posted": {"instagram": {"id": "instagram-scheduled", "date": "2026-12-23"}, "facebook": {"id": "facebook-scheduled", "date": "2026-12-23"}, "tiktok": {"id": "tiktok-scheduled", "date": "2026-12-23"}}}, {"n": 14, "title": "The Golden Pup", "posted": {"instagram": {"id": "instagram-scheduled", "date": "2026-12-23"}, "facebook": {"id": "facebook-scheduled", "date": "2026-12-23"}, "tiktok": {"id": "tiktok-scheduled", "date": "2026-12-23"}}}], "paused": false, "next_run": "2026-12-20T12:05:00+08:00", "last_cloud": "2026-12-19T04:05:53Z|Daily upload 2026-12-19", "pin_set": true, "today": "2026-12-19"}, "when": "Dec 19, 2026", "code": {"story": {"file": "story/scripts.json", "start": 37, "code": "\"8\": {\n\"slug\": \"fake-captain\",\n\"title\": \"The Fake Captain\",\n\"kind\": \"true\",\n\"text\": \"October, 1906. Berlin. A broke shoemaker named Wilhelm Voigt walked into a second hand shop and bought an old army captain's uniform. Then he walked up to a group of real soldiers on the street and said: follow me. And they did. Nobody asked who he was. He marched them onto a train, to the town of K\u00f6penick, and straight into the town hall. He arrested the mayor. He took the town's money. \u2026\n},", "more": false, "lang": "json"}, "voice": {"file": "tools/voice.py", "start": 1, "code": "\"\"\"Make a voiceover: python tools/voice.py \"text\" out.wav [voice] [speed]\"\"\"\nimport sys, soundfile as sf\nfrom kokoro_onnx import Kokoro\nfrom pathlib import Path\nroot = Path(__file__).resolve().parent.parent\ntext, out = sys.argv[1], sys.argv[2]\nvoice = sys.argv[3] if len(sys.argv) > 3 else \"am_michael\"\nspeed = float(sys.argv[4]) if len(sys.argv) > 4 else 1.1\nk = Kokoro(str(root/\"models/kokoro-v1.0.onnx\"), str(root/\"models/voices-v1.0.bin\"))\nsamples, sr = k.create(text, voice=voice, speed=speed, lang=\"en-us\")\nsf.write(out, samples, sr)\nprint(out, f\"{len(samples)/sr:.1f}s\")", "more": false, "lang": "python"}, "time": {"file": "tools/words.py", "start": 1, "code": "\"\"\"Word timings: python tools/words.py in.wav out.json\"\"\"\nimport sys, json, subprocess, numpy as np\nfrom faster_whisper import WhisperModel\npcm = subprocess.run([\"ffmpeg\", \"-v\", \"error\", \"-i\", sys.argv[1], \"-f\", \"s16le\", \"-ac\", \"1\", \"-ar\", \"16000\", \"-\"],\n                     capture_output=True, check=True).stdout\naudio = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768\nm = WhisperModel(\"small.en\", device=\"cpu\", compute_type=\"int8\")\nsegs, _ = m.transcribe(audio, word_timestamps=True, language=\"en\")\nwords = [{\"w\": w.word.strip(), \"s\": round(w.start, 3), \"e\": round(w.end, 3)} for s in segs for w in s.words]\njson.dump(words, open(sys.argv[2], \"w\"), indent=0)\nprint(len(words), \"words,\", words[-1][\"e\"], \"s\")", "more": false, "lang": "python"}, "anim": {"file": "story/engine.py", "start": 13, "code": "def person(pfx, x, y, s, look, flip=False, rot=0):\n    L = dict(skin=\"#f1c09b\", hair=\"#4a2a1a\", style=\"short\", top=\"#2f7d7a\", bottom=\"#2b3a55\",\n             robe=False, cape=None, beard=None, hat=None, mustache=None, holdR=\"\", holdL=\"\", shoes=\"#efe9dc\")\n    L.update(look)\n    sk, hc, tp = L[\"skin\"], L[\"hair\"], L[\"top\"]\n    dark = \"rgba(0,0,0,.12)\"\n    sx = -s if flip else s\n    legs = f\"\"\"<g id=\"{pfx}-legR\"><rect x=\"-52\" y=\"-252\" width=\"42\" height=\"240\" rx=\"19\" fill=\"{L['bottom']}\"/><ellipse cx=\"-33\" cy=\"-12\" rx=\"40\" ry=\"18\" fill=\"{L['shoes']}\"/><\/g>\n      <g id=\"{pfx}-legL\"><rect x=\"10\" y=\"-252\" width=\"42\" height=\"240\" rx=\"19\" fill=\"{L['bottom']}\"/><ellipse cx=\"33\" cy=\"-12\" rx=\"40\" ry=\"18\" fill=\"{L['shoes']}\"/><\/g>\"\"\"\n    cape = f'<path d=\"M-92,-470 Q0,-500 92,-470 L130,-60 Q0,-30 -130,-60 Z\" fill=\"{L[\"cape\"]}\"/>' if L[\"cape\"] else \"\"\n    torso_bottom = -40 if L[\"robe\"] else -244\n    torso = (f'<path d=\"M-90,-468 Q-98,-482 -58,-490 L58,-490 Q98,-482 90,-468 L{118 if L[\"robe\"] else 100},{torso_bottom} '\n             f'Q0,{torso_bottom+18} -{118 if L[\"robe\"] else 100},{torso_bottom} Z\" fill=\"{tp}\"/>'\n             f'<path d=\"M-36,-488 Q0,-452 36,-488\" fill=\"none\" stroke=\"{dark}\" stroke-width=\"10\" stroke-linecap=\"round\"/>')\n    if L[\"robe\"]:\n        torso += f'<rect x=\"-104\" y=\"-300\" width=\"208\" height=\"22\" fill=\"{dark}\"/>'\n    def arm(side):\n        x0 = -82 if side == \"R\" else 82\n        hold = L[\"holdR\"] if side == \"R\" else L[\"holdL\"]\n        return f\"\"\"<g id=\"{pfx}-arm{side}\"><rect x=\"{x0-20}\" y=\"-466\" width=\"40\" height=\"112\" rx=\"20\" fill=\"{tp}\"/>\n          <g id=\"{pfx}-fore{side}\"><rect x=\"{x0-20}\" y=\"-376\" width=\"40\" height=\"112\" rx=\"20\" fill=\"{tp}\"/>\n          <circle cx=\"{x0}\" cy=\"-254\" r=\"22\" fill=\"{sk}\"/><g id=\"{pfx}-held{side}\">{hold}<\/g><\/g><\/g>\"\"\"\n    st = L[\"style\"]\n    back = {\"pony\": f'<g id=\"{pfx}-pony\"><path d=\"M66,-652 Q156,-644 146,-560 Q138,-500 112,-462 Q120,-540 78,-604 Z\" fill=\"{hc}\"/><\/g>',\n            \"long\": f'<path d=\"M-92,-600 Q-110,-480 -86,-430 L86,-430 Q110,-480 92,-600 Z\" fill=\"{hc}\"/>',\n            \"bun\": f'<circle cx=\"0\" cy=\"-690\" r=\"34\" fill=\"{hc}\"/>'}.get(st, \"\")\n    cap = {\"bald\": f'<path d=\"M-80,-600 Q-84,-620 -70,-640 L-60,-600 Z M80,-600 Q84,-620 70,-640 L60,-600 Z\" fill=\"{hc}\"/>',\n           }.get(st, f'<path d=\"M-90,-566 Q-98,-684 0,-690 Q98,-684 90,-566 L86,-540 Q0,-560 -86,-540 Z\" fill=\"{hc}\"/>')\n    bangs = \"\" if st == \"bald\" else f'<path d=\"M-80,-592 Q-86,-672 0,-676 Q86,-672 80,-600 Q62,-630 22,-638 Q-8,-612 -48,-622 Q-68,-612 -80,-592 Z\" fill=\"{hc}\"/>'\n    beard = f'<path d=\"M-72,-572 Q-78,-468 0,-450 Q78,-468 72,-572 Q44,-522 0,-524 Q-44,-522 -72,-572 Z\" fill=\"{L[\"beard\"]}\"/>' if L[\"beard\"] else \"\"\n    must = f'<path d=\"M-30,-540 Q-14,-552 0,-542 Q14,-552 30,-540 Q16,-532 0,-536 Q-16,-532 -30,-540 Z\" fill=\"{L[\"mustache\"]}\"/>' if L[\"mustache\"] else \"\"\n    hats = {\n        \"crown\": f'<polygon points=\"-62,-660 -62,-720 -36,-690 -12,-735 12,-690 36,-735 62,-690 62,-660\" fill=\"{GOLD}\" stroke=\"#b07d0a\" stroke-width=\"5\"/><circle cx=\"0\" cy=\"-680\" r=\"9\" fill=\"{RED}\"/>',\n        \"helmet\": '<path d=\"M-86,-590 Q-90,-700 0,-706 Q90,-700 86,-590 L60,-590 L60,-620 L-60,-620 L-60,-590 Z\" fill=\"#b8862c\"/><path d=\"M-20,-706 Q0,-790 120,-760 Q60,-720 20,-700 Z\" fill=\"#c8332a\"/>',\n        \"wig\": '<g fill=\"#efece6\">' + \"\".join(f'<circle cx=\"{cx}\" cy=\"{cy}\" r=\"26\"/>' for cx, cy in ((-80, -600), (-84, -560), (80, -600), (84, -560), (-50, -665), (0, -680), (50, -665))) + '<\/g><path d=\"M60,-560 Q110,-520 90,-470\" stroke=\"#efece6\" stroke-width=\"18\" fill=\"none\"/>',\n        \"turban\": '<ellipse cx=\"0\" cy=\"-650\" rx=\"92\" ry=\"50\" fill=\"#e8913a\"/><path d=\"M-80,-640 Q0,-700 80,-650\" stroke=\"#c9741f\" stroke-width=\"10\" fill=\"none\"/>',\n        \"straw\": '<polygon points=\"-150,-610 0,-720 150,-610\" fill=\"#d9b56a\" stroke=\"#b28c45\" stroke-width=\"6\"/>',\n        \"pith\": '<ellipse cx=\"0\" cy=\"-640\" rx=\"120\" ry=\"22\" fill=\"#efe6d0\"/><path d=\"M-80,-640 Q-80,-720 0,-722 Q80,-720 80,-640 Z\" fill=\"#f4ecd8\"/>',\n        \"pickel\": '<path d=\"M-88,-590 Q-92,-700 0,-704 Q92,-700 88,-590 Z\" fill=\"#1d1d24\"/><rect x=\"-92\" y=\"-600\" width=\"184\" height=\"18\" rx=\"6\" fill=\"#2a2a30\"/><path d=\"M-96,-588 L96,-588 L110,-572 L-110,-572 Z\" fill=\"#111\"/><rect x=\"-10\" y=\"-760\" width=\"20\" height=\"60\" fill=\"#c9a24a\"/><circle cx=\"0\" cy=\"-650\" r=\"20\" fill=\"#c9a24a\"/>',\n        \"peaked\": '<path d=\"M-86,-610 Q-90,-690 0,-694 Q90,-690 86,-610 Z\" fill=\"#3d4a3a\"/><rect x=\"-88\" y=\"-622\" width=\"176\" height=\"20\" fill=\"#b8322b\"/><path d=\"M-60,-604 Q0,-584 90,-600 L96,-588 Q0,-570 -60,-590 Z\" fill=\"#111\"/><circle cx=\"0\" cy=\"-650\" r=\"12\" fill=\"#c9a24a\"/>',", "more": true, "lang": "python"}, "music": {"file": "tools/music.py", "start": 1, "code": "\"\"\"Original background music, synthesized (no samples, no copyright).\npython tools/music.py out.mp3 seconds root_hz mode bpm [seed]\nmode: major | minor | dorian. Soft pad chords + gentle pluck arpeggio + light pulse.\"\"\"\nimport sys, subprocess, numpy as np\n\nout, dur, root, mode, bpm = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4], float(sys.argv[5])\nseed = int(sys.argv[6]) if len(sys.argv) > 6 else 1\nrng = np.random.default_rng(seed)\nSR = 44100\nn = int(SR * dur)\nt = np.arange(n) / SR\nSCALES = {\"major\": [0, 2, 4, 5, 7, 9, 11], \"minor\": [0, 2, 3, 5, 7, 8, 10], \"dorian\": [0, 2, 3, 5, 7, 9, 10]}\nsc = SCALES[mode]\nPROGS = {\"major\": [[0, 2, 4], [5, 0, 2], [3, 5, 0], [4, 6, 1]], \"minor\": [[0, 2, 4], [5, 0, 2], [3, 5, 0], [6, 1, 3]],\n         \"dorian\": [[0, 2, 4], [3, 5, 0], [0, 2, 4], [6, 1, 3]]}\nprog = PROGS[mode]\nif rng.random() < .5: prog = prog[::-1][:1] + prog[1:]\n\ndef hz(deg, octv=0):\n    o, d = divmod(deg, 7)\n    return root * 2 ** ((sc[d] + 12 * (o + octv)) / 12)\n\nbeat = 60 / bpm\nbar = beat * 4\nmix = np.zeros(n)\n# pad: detuned saws softened -> sines with slow attack per bar\nfor b in range(int(dur / bar) + 1):\n    chord = prog[b % len(prog)]\n    s0 = int(b * bar * SR); s1 = min(n, int((b + 1) * bar * SR + 0.6 * SR))\n    if s0 >= n: break\n    tt = np.arange(s1 - s0) / SR\n    env = np.minimum(1, tt / 1.2) * np.minimum(1, (s1 - s0) / SR - tt + 0.05)\n    for deg in chord:\n        f = hz(deg, -1)\n        for det in (-0.12, 0.12):\n            mix[s0:s1] += 0.05 * env * (np.sin(2 * np.pi * (f + det) * tt) + 0.3 * np.sin(2 * np.pi * 2 * (f + det) * tt))\n# pluck arpeggio\npattern = [0, 1, 2, 1, 2, 0, 1, 2]\nstep = beat / 2\nfor k in range(int(dur / step)):\n    b = int(k * step / bar); chord = prog[b % len(prog)]\n    if rng.random() < 0.18: continue\n    deg = chord[pattern[k % 8]] + (7 if rng.random() < 0.25 else 0)\n    f = hz(deg, 1)\n    s0 = int(k * step * SR); L = int(0.9 * SR); s1 = min(n, s0 + L)\n    tt = np.arange(s1 - s0) / SR\n    env = np.exp(-tt * 5.5)\n    mix[s0:s1] += 0.06 * env * (np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(2 * np.pi * 3 * f * tt) * np.exp(-tt * 12))", "more": true, "lang": "python"}, "render": {"file": "render_all.sh", "start": 1, "code": "#!/bin/zsh\nfor p in reels/story-day*; do\n  n=$(basename $p)\n  echo \"START $n $(date +%H:%M)\"\n  (cd $p && node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs render -o ~/ReelWork/out/$n.mp4 -w 2 --quiet > render.log 2>&1)\n  if [ -f out/$n.mp4 ]; then echo \"DONE $n $(date +%H:%M)\"; else echo \"FAIL $n\"; tail -5 $p/render.log; fi\ndone\necho ALLDONE", "more": false, "lang": "bash"}, "queue": {"file": "autopost/autopost.py", "start": 54, "code": "def build_queue():\n    q = load_queue()\n    known = {item[\"file\"] for item in q}\n    for txt in sorted(OUT.glob(\"day*.txt\")):\n        slug = txt.stem.split(\"-\", 1)[1]\n        vids = list(OUT.glob(f\"story-{txt.stem.split('-')[0]}-*.mp4\"))\n        if not vids: continue\n        if str(vids[0]) in known: continue\n        body = txt.read_text()\n        title = re.search(r\"TITLE: (.*)\", body).group(1).strip()\n        cap = body.split(\"CAPTION:\", 1)[1].strip()\n        q.append({\"file\": str(vids[0]), \"title\": title, \"caption\": cap, \"posted\": {}})\n    save_queue(q)\n    log(f\"queue has {len(q)} videos\")\n", "more": true, "lang": "python"}, "cron": {"file": "CLAUDE.md", "start": 1, "code": "# Once Upon a Minute: rules for Claude\n\nThis is a faceless channel of 1-minute animated stories with a lesson: fables, surprising true history, how things began. It posts on YouTube, Instagram, Facebook and TikTok.\n\n## Daily posting (12:00 pm in the owner's local time: Asia/Kuala_Lumpur, then Asia/Muscat from 2026-12-21)\n- Post **2 videos a day**, in queue order (`autopost/queue.json`). That file is the posted-log: never post an item a second time to a platform that already has it.\n- **Never make anything public.** YouTube uploads are `private`; Facebook uploads use `DRAFT`. The owner makes posts public by hand.\n- Command: `pip install -r requirements-upload.txt && python autopost/autopost.py post --count 2 --max-per-day 2`. Try `--dry-run` first if anything changed.\n- After posting, commit and push `autopost/queue.json` and `autopost/autopost.log` changes (message: \"posted: <titles>\"), so the next run never double-posts.\n- If something fails: log it, skip it, report it. **Never retry in a loop.** Never raise the daily count without asking the owner.\n- When fewer than 4 unposted videos are left, say so loudly in the run report: a new batch is needed.\n\n## Platforms today\n- YouTube: Data API v3. Token comes from the `YOUTUBE_TOKEN_B64` env var (base64 of the token JSON) in the cloud, or `autopost/secrets/` on the Mac.\n- Instagram, Facebook and TikTok: **not on the API yet.** Meta's developer sign-up is blocked by a new-device hold, and the TikTok app isn't approved. On the Mac, Claude prepares these posts in Chrome (Meta Business Suite and TikTok Studio, with TikTok's AI-generated label ON) and the owner clicks Share/Post. A cloud run can't do this; it only reports which videos still need them.\n\n## Secrets\nNever commit, print or paste tokens. `.gitignore` covers `autopost/secrets/`.\n\n## Content rules (monetization safety)\nEvery batch needs a fresh look: palettes, settings, characters, caption style and hooks. Use original scripts with a clear lesson. Fact-check true stories and mark legends as legends. Label AI voice where a platform asks.\n\n## Layout\n- `story/`: engine.py (SVG characters plus GSAP, rendered with HyperFrames), stories.py (shot lists), scripts.json.\n- `out/`: finished mp4s and `dayN-*.txt` title/caption files. `autopost/`: uploader.\n- Rendering needs the Mac (models/, .venv, HyperFrames). The cloud only uploads.", "more": false, "lang": "markdown"}, "key": {"file": "autopost/autopost.py", "start": 44, "code": "def env_secrets():\n    \"\"\"Cloud runs have no secrets/ folder: rebuild it from environment variables.\"\"\"\n    SECRETS.mkdir(exist_ok=True)\n    tok = os.environ.get(\"YOUTUBE_TOKEN_JSON\")\n    if not tok and os.environ.get(\"YOUTUBE_TOKEN_B64\"):\n        import base64; tok = base64.b64decode(os.environ[\"YOUTUBE_TOKEN_B64\"].strip().strip(\"'\\\"\")).decode()\n    if tok and not (SECRETS / \"youtube_token.json\").exists():\n        (SECRETS / \"youtube_token.json\").write_text(tok); os.chmod(SECRETS / \"youtube_token.json\", 0o600)\n", "more": true, "lang": "python"}, "up": {"file": "autopost/autopost.py", "start": 179, "code": "def post(dry=False, only=None, count=1, max_per_day=None):\n    \"\"\"Uploads the next `count` videos PRIVATELY (YouTube private, Facebook draft); the user makes them public.\n    max_per_day caps the total for today (counted on YouTube), so a second run on the same day posts nothing.\"\"\"\n    if max_per_day is not None:\n        done = posted_today()\n        count = min(count, max(0, max_per_day - done))\n        if count == 0:\n            log(f\"already posted {done} today (limit {max_per_day}): nothing to do\"); return\n    left = sum(1 for it in load_queue() if \"youtube\" not in it[\"posted\"])\n    log(f\"{left} videos not yet on YouTube\")\n    for _ in range(count):\n        if not post_one(dry, only): break\n    notify_summary(dry)\n", "more": true, "lang": "python"}, "yt": {"file": "autopost/autopost.py", "start": 85, "code": "def youtube_upload(item, dry):\n    from google.oauth2.credentials import Credentials\n    from google.auth.transport.requests import Request\n    from googleapiclient.discovery import build\n    from googleapiclient.http import MediaFileUpload\n    creds = Credentials.from_authorized_user_file(str(SECRETS / \"youtube_token.json\"), YT_SCOPES)\n    if not creds.valid:\n        creds.refresh(Request())\n        (SECRETS / \"youtube_token.json\").write_text(creds.to_json())\n    title = (item[\"title\"] + \" #shorts\")[:100]\n    desc = item[\"caption\"]\n    if dry: return {\"id\": \"dry-run\", \"title\": title}\n    yt = build(\"youtube\", \"v3\", credentials=creds)\n    req = yt.videos().insert(part=\"snippet,status\", body={\n        \"snippet\": {\"title\": title, \"description\": desc, \"tags\": TAGS, \"categoryId\": \"24\"},\n        \"status\": {\"privacyStatus\": \"private\", \"selfDeclaredMadeForKids\": False}},\n        media_body=MediaFileUpload(item[\"file\"], chunksize=8 * 1024 * 1024, resumable=True, mimetype=\"video/mp4\"))\n    resp = None\n    while resp is None:\n        _, resp = req.next_chunk()\n    privacy = resp.get(\"status\", {}).get(\"privacyStatus\")\n    return {\"id\": resp[\"id\"], \"url\": f\"https://youtube.com/shorts/{resp['id']}\", \"privacy\": privacy}\n", "more": true, "lang": "python"}}};</script>
+<script>
+{
+const W=200,H=70,$=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N={
+ story:[40,70,'Story script','Claude writes it','#7c5cff','Aa'],
+ voice:[280,70,'AI voice','Kokoro TTS, free','#7c5cff','V'],
+ time:[520,70,'Word timings','Whisper','#7c5cff','T'],
+ anim:[760,70,'Animate scenes','SVG characters','#7c5cff','A'],
+ music:[760,190,'Original music','made in code','#b05cff','M'],
+ render:[1000,70,'Render MP4','HyperFrames','#7c5cff','R'],
+ queue:[1240,70,'Video queue','','#5c8dff','Q'],
+ cron:[40,360,'Every day 12 pm','','#ff6d5a','12'],
+ key:[40,480,'YouTube key','Google Cloud app','#f5b941','K'],
+ up:[280,420,'Uploader','','#ff6d5a','U'],
+ yt:[520,420,'YouTube Shorts','','#ff3b3b','YT'],
+ you:[760,420,'You','tap Public','#9aa1b2','✓'],
+ chrome:[1000,420,'Claude in Chrome','fills in the posts','#2bb673','C'],
+ meta:[1240,360,'FB + Instagram','','#4f7dff','FB'],
+ tt:[1240,480,'TikTok','','#2bb673','TT']
+};
+const E=[['story','voice','#7c5cff'],['voice','time','#7c5cff'],['time','anim','#7c5cff'],['anim','render','#7c5cff'],['music','render','#b05cff'],
+ ['render','queue','#5c8dff'],['queue','up','#5c8dff','v','2 videos a day','post'],['cron','up','#ff6d5a',0,0,'post'],['key','up','#f5b941',0,0,'post'],
+ ['up','yt','#ff6d5a',0,0,'post'],['yt','you','#ff3b3b'],['queue','chrome','#2bb673','v','same 2 videos'],['chrome','meta','#4f7dff'],['chrome','tt','#2bb673']];
+let S=null,live={},state={};
+function draw(){
+ let o=`<rect class="zone" x="16" y="22" width="1448" height="262" rx="16"/><text class="zt" x="36" y="50">Make the video</text>
+ <rect class="zone" x="16" y="306" width="1448" height="268" rx="16"/><text class="zt" x="36" y="334">Post it, every day at 12 pm</text>`;
+ for(const [a,b,c,v,l,g] of E){const A=N[a],B=N[b];let d,lx,ly,anc='start';
+  if(v){const x1=A[0]+W/2,y1=A[1]+H,x2=B[0]+W/2,y2=B[1];d=`M${x1} ${y1} C${x1} ${y1+110},${x2} ${y2-110},${x2} ${y2}`;
+   if(x2>900){lx=x2-16;anc='end'}else lx=x2+110;ly=y2-34;}
+  else{const x1=A[0]+W,y1=A[1]+H/2,x2=B[0],y2=B[1]+H/2,k=Math.max(30,(x2-x1)/2);d=`M${x1} ${y1} C${x1+k} ${y1},${x2-k} ${y2},${x2} ${y2}`;}
+  o+=`<g class="e ${g&&state.paused?'stop':''}" data-a="${a}" data-b="${b}"><path class="base" d="${d}"/><path class="flow" stroke="${c}" d="${d}"/></g>`;
+  if(l)o+=`<text class="lab" x="${lx}" y="${ly}" text-anchor="${anc}">${esc(l)}</text>`;}
+ for(const k in N){const [x,y,t,s,c,m]=N[k],L=live[k];
+  o+=`<g class="node" data-k="${k}" tabindex="0" role="button" aria-label="${esc(t)}"><rect class="card" x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/>
+  <rect x="${x+12}" y="${y+15}" width="40" height="40" rx="10" fill="${c}"/><text class="m" x="${x+32}" y="${y+40}" text-anchor="middle">${esc(m)}</text>
+  <text class="t" x="${x+64}" y="${y+31}">${esc(t)}</text><text class="s" x="${x+64}" y="${y+51}" ${L&&L[1]?`style="fill:${L[1]}"`:''}>${esc(L?L[0]:s)}</text>
+  ${L?`<circle cx="${x+W-14}" cy="${y+14}" r="5" fill="${L[1]||'#2bb673'}"/>`:''}
+  <circle cx="${x}" cy="${y+H/2}" r="4.5" fill="#16181f" stroke="#6b7285" stroke-width="1.5"/><circle cx="${x+W}" cy="${y+H/2}" r="4.5" fill="#16181f" stroke="#6b7285" stroke-width="1.5"/></g>`;}
+ $('map').innerHTML=o;
+ if(sel)mark(sel);
+}
+const fmtD=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+function apply(d){
+ state=d;const it=d.items,on=p=>it.filter(x=>x.posted[p]),later=p=>it.filter(x=>x.posted[p]&&x.posted[p].date>d.today);
+ const left=it.filter(x=>!x.posted.youtube).length,ytToday=it.filter(x=>x.posted.youtube?.date===d.today).length;
+ const lastSched=p=>{const ds=on(p).map(x=>x.posted[p].date).sort();return ds.length?ds[ds.length-1]:null};
+ const nr=new Date(d.next_run),nrS=nr.toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'});
+ const RED='#ff5a5a',AMB='#f5b941';
+ live={render:[`${it.length} videos made`],queue:[`${left} left for YouTube`,left<=4?AMB:null],
+  cron:d.paused?['PAUSED',RED]:[`next: ${nrS}`],
+  up:[ytToday?`${ytToday} uploaded today`:'waiting for 12 pm',d.paused?RED:null],
+  yt:[`${on('youtube').length} uploaded`],
+  meta:[lastSched('instagram')?`until ${fmtD(lastSched('instagram'))}`:'nothing scheduled',later('instagram').length?null:AMB],
+  tt:[lastSched('tiktok')?`until ${fmtD(lastSched('tiktok'))}`:'nothing scheduled',later('tiktok').length?null:AMB]};
+ const runOut=it.find(x=>!x.posted.youtube);
+ $('stats').innerHTML=[[it.length,'videos made'],[on('youtube').length,'on YouTube'],[left,'waiting in queue'],[d.paused?'Paused':nrS,d.paused?'daily upload':'next upload']]
+  .map(([b,l])=>`<div><b>${esc(b)}</b>${esc(l)}</div>`).join('');
+ const cell=(x,p)=>{const v=x.posted[p];if(!v)return '<td class="n">–</td>';const fut=v.date>d.today;
+  const txt=v.date?(fut?'scheduled ':'')+fmtD(v.date):'posted';return `<td class="y">${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(txt)}</a>`:esc(txt)}</td>`};
+ $('rows').innerHTML=it.map(x=>`<tr class="${x===runOut?'next':''}"><td>${x.n}</td><td>${esc(x.title)}${x===runOut?' <span style="color:var(--hot)">· next up</span>':''}</td>${['youtube','instagram','facebook','tiktok'].map(p=>cell(x,p)).join('')}</tr>`).join('');
+ if(document.body.classList.contains('locked'))document.querySelectorAll('table a').forEach(a=>a.setAttribute('tabindex','-1'));
+ if($('bPause'))$('bPause').textContent=d.paused?'Resume daily upload':'Pause daily upload';
+ $('sync').textContent='Live · updated '+new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',second:'2-digit'});
+ $('dot').style.background='';draw();
+}
+const SNAP=window.SNAP;
+async function load(){try{if(SNAP){apply(SNAP.status);$('sync').textContent='Snapshot from '+SNAP.when;return}const r=await fetch('/api/status',{cache:'no-store'});apply(await r.json())}catch(e){$('sync').textContent='Server not running: ask Claude to open the control room';$('dot').style.background='var(--bad)'}}
+function ask(t,p){return new Promise(res=>{$('dT').textContent=t;$('dP').textContent=p;$('dPin').value='';const D=$('dlg');D.showModal();$('dPin').focus();
+ $('dYes').onclick=()=>{const v=$('dPin').value;if(!v){$('dPin').focus();return}D.close();res(v)};$('dNo').onclick=()=>{D.close();res(null)}})}
+async function act(path,btn,t,p){
+ const pin=await ask(t,p);if(!pin)return;
+ const bs=document.querySelectorAll('.ctl button');bs.forEach(b=>b.disabled=true);
+ const out=$('out');out.style.display='block';out.textContent='Working…';
+ try{const r=await fetch(path,{method:'POST',headers:{'X-OUAM':'1','X-PIN':pin}});const j=await r.json();out.textContent=(j.lines||[j.error]).join('\n')}
+ catch(e){out.textContent='Failed: '+e}
+ bs.forEach(b=>b.disabled=false);setLock(true);load();
+}
+$('bPause').onclick=e=>state.paused?act('/api/resume',e.target,'Resume the daily upload?','The cloud will upload 2 videos to YouTube every day at 12 pm again.'):act('/api/pause',e.target,'Pause the daily upload?','The 12 pm cloud upload to YouTube stops until you resume. Scheduled Facebook, Instagram and TikTok posts still go out.');
+$('bRef').onclick=load;
+let PINV='';
+function setLock(on){PINV=on?'':PINV;$('ctl').hidden=on;$('locked').hidden=!on;document.body.classList.toggle('locked',on);document.querySelectorAll('table a').forEach(a=>on?a.setAttribute('tabindex','-1'):a.removeAttribute('tabindex'))}
+$('bUnlock').onclick=()=>{$('pinI').value='';$('pinE').textContent=state.pin_set===false?'No PIN set yet: ask Claude how to set one.':'';$('pinD').showModal();$('pinI').focus()};
+$('pinNo').onclick=()=>$('pinD').close();
+$('pinF').onsubmit=async e=>{e.preventDefault();const v=$('pinI').value;
+ const r=await fetch('/api/unlock',{method:'POST',headers:{'X-OUAM':'1','X-PIN':v}});
+ if(r.ok){PINV=v;$('pinD').close();setLock(false)}else{const j=await r.json();$('pinE').textContent=(j.lines||['Wrong PIN'])[0]}};
+$('bLock').onclick=()=>setLock(true);
+let idle;['pointerdown','keydown'].forEach(x=>addEventListener(x,()=>{clearTimeout(idle);idle=setTimeout(()=>setLock(true),120000)}));
+if(!SNAP)setLock(true);
+const INFO={
+ story:['Claude writes a one-minute story with a twist and a lesson, about 140 words. True stories are fact-checked; made-up ones are labelled "an original tale".','Stored as plain text in scripts.json, one entry per day.'],
+ voice:['A free AI voice reads the story out loud, a little slower than normal so it feels like a storyteller.','Kokoro text-to-speech runs on this Mac, voice "am_michael". No paid voice service.'],
+ time:['Every spoken word gets an exact start and end time, so captions light up word by word and actions land on the right word.','faster-whisper (open-source speech recognition) listens to the voice file and writes word timings.'],
+ anim:['Characters are drawn with code: heads, arms, hats and faces are shapes that can move, so each story gets its own cast and world.','SVG drawings animated with GSAP, cued to the word timings: "on the word surrender, he raises his arms".'],
+ music:['Every story gets its own original background music, generated from maths, so there is never a copyright claim.','numpy synthesizes pad chords, a pluck melody and a soft pulse, then ffmpeg saves it as MP3.'],
+ render:['The animated web page is recorded frame by frame into a vertical 1080x1920 video, about a minute each.','HyperFrames renders HTML to MP4 in a headless browser.'],
+ queue:['Finished videos wait in line with their title and caption. The list remembers what went where, so nothing posts twice.','queue.json in the private GitHub repo, so the cloud can see it too.'],
+ cron:['Every day at 12 pm a Claude agent wakes up in the cloud, reads the project rules and runs the uploader. Laptop on or off.','A Claude Code scheduled task with its own cloud environment. These are the rules it reads first.'],
+ key:['A permission key from Google lets the uploader post to this one channel, and nothing else. It never appears in the code or the repo.','OAuth token from a Google Cloud app, stored as a hidden environment variable in the cloud.'],
+ up:['Takes the next 2 videos from the queue and uploads them, but never more than 2 in a day, even if it runs twice.','autopost.py, a small Python script.'],
+ yt:['Each video goes up to YouTube Shorts as private with its title, caption and tags, ready for a final check.','YouTube Data API v3, resumable upload.'],
+ you:['The human step: open YouTube Studio, watch it once, switch it to Public, and reply to the first comments.',null,['Open YouTube Studio, then Content','Click Private next to the new Short','Choose Public and save']],
+ chrome:['Claude controls Chrome like a person would: it opens the upload pages, attaches the video, types the caption and picks the time.','Claude in Chrome browser automation.',['Open the upload page','Attach the video file','Type caption and hashtags','Choose the date and 12 pm','Stop before Share, or schedule it']],
+ meta:['One scheduled Reel goes out on the Facebook Page and Instagram at the same time, by Meta itself.','Meta Business Suite planner.',['Reel composer, add video','Caption with hashtags','Schedule for 12 pm on both','Meta posts it, laptop on or off']],
+ tt:['The same video is scheduled on TikTok with the "AI-generated" label switched on, which keeps the account safe.','TikTok Studio scheduler.',['Upload in TikTok Studio','Caption with #fyp','Schedule for 12 pm','AI-generated label on']]
+};
+const TOUR=['story','voice','time','anim','music','render','queue','cron','key','up','yt','you','chrome','meta','tt'];
+let sel=null,tour=-1;
+function mark(k){const svg=$('map');svg.classList.toggle('dim',!!k);
+ svg.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',n.dataset.k===k));
+ svg.querySelectorAll('g.e').forEach(e=>e.classList.toggle('on',e.dataset.a===k||e.dataset.b===k));}
+async function open(k){sel=k;mark(k);const [x,y,t,s,c,m]=N[k],[what,how,steps]=INFO[k],L=live[k];
+ $('dIc').textContent=m;$('dIc').style.background=c;$('dTi').textContent=t;$('dSu').textContent=s||'';
+ let h=`<h4>What it does</h4><p>${esc(what)}</p>`;if(how)h+=`<h4>How</h4><p>${esc(how)}</p>`;
+ if(L)h+=`<span class="pill" style="color:${L[1]||'var(--ok)'}">Live: ${esc(L[0])}</span>`;
+ if(steps)h+=`<h4>Steps</h4><ol class="steps2">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+ h+=`<div id="cbox"></div>`;$('dBody').innerHTML=h;$('drw').classList.add('open');$('drw').setAttribute('aria-hidden','false');
+ try{const j=SNAP?SNAP.code[k]||{}:await (await fetch('/api/code/'+k)).json();if(sel!==k||!j.file)return;
+  const el=document.createElement('code');el.className='language-'+j.lang;el.textContent=j.code+(j.more?'\n…':'');
+  $('cbox').innerHTML=`<h4>The real code</h4><div class="code"><div class="fn">${esc(j.file)} · line ${j.start}</div><pre></pre></div>`;
+  $('cbox').querySelector('pre').appendChild(el);if(window.hljs)hljs.highlightElement(el);}catch(e){}}
+function close(){sel=null;mark(null);$('drw').classList.remove('open');$('drw').setAttribute('aria-hidden','true');endTour();}
+$('map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)open(n.dataset.k)});
+$('map').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(n.dataset.k)}});
+$('dX').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').open)close()});
+function step(i){tour=Math.max(0,Math.min(TOUR.length-1,i));$('tourTxt').textContent=`Step ${tour+1} of ${TOUR.length}`;open(TOUR[tour]);
+ document.querySelector(`.node[data-k="${TOUR[tour]}"]`)?.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}
+function endTour(){tour=-1;$('tourBar').style.display='none'}
+$('bTour').onclick=()=>{$('tourBar').style.display='flex';step(0)};
+$('tPrev').onclick=()=>step(tour-1);$('tNext').onclick=()=>tour===TOUR.length-1?close():step(tour+1);$('tEnd').onclick=close;
+if(SNAP){$('bTour2').onclick=$('bTour').onclick;$('bTour2').hidden=false;document.querySelector('section').remove()}
+draw();load();if(!SNAP)setInterval(load,30000);
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</body>
+</html>
